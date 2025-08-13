@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 AI书签分析仪表板</title>
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="sf-navbar">
+        <div class="sf-nav-left">
+            <div class="sf-nav-title">
+                <span class="sf-nav-icon">📊</span>
+                <span class="sf-nav-text">AI书签分析</span>
+            </div>
+        </div>
+        <div class="sf-nav-right">
+            <button class="sf-btn-icon" id="refresh-btn" title="刷新数据">
+                <span>🔄</span>
+            </button>
+            <button class="sf-btn-icon" id="export-btn" title="导出数据">
+                <span>📤</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="sf-container">
+        <!-- 侧边栏 -->
+        <aside class="sf-sidebar">
+            <nav class="sf-sidebar-nav">
+                <a href="#overview" class="sf-nav-item active" data-section="overview">
+                    <span class="sf-nav-icon">📈</span>
+                    <span class="sf-nav-label">概览</span>
+                </a>
+                <a href="#categories" class="sf-nav-item" data-section="categories">
+                    <span class="sf-nav-icon">📂</span>
+                    <span class="sf-nav-label">分类</span>
+                </a>
+                <a href="#tags" class="sf-nav-item" data-section="tags">
+                    <span class="sf-nav-icon">🏷️</span>
+                    <span class="sf-nav-label">标签</span>
+                </a>
+                <a href="#trends" class="sf-nav-item" data-section="trends">
+                    <span class="sf-nav-icon">📊</span>
+                    <span class="sf-nav-label">趋势</span>
+                </a>
+                <a href="#bookmarks" class="sf-nav-item" data-section="bookmarks">
+                    <span class="sf-nav-icon">📚</span>
+                    <span class="sf-nav-label">书签详情</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- 主内容区域 -->
+        <main class="sf-main">
+            <!-- 概览页面 -->
+            <section class="sf-section active" id="overview-section">
+                <!-- 概览卡片 -->
+                <div class="sf-overview-cards">
+                    <div class="sf-card sf-card-primary">
+                        <div class="sf-card-icon">📚</div>
+                        <div class="sf-card-content">
+                            <div class="sf-card-number" id="total-bookmarks">0</div>
+                            <div class="sf-card-label">总书签</div>
+                            <div class="sf-card-trend" id="bookmarks-trend">--</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sf-card sf-card-success">
+                        <div class="sf-card-icon">🤖</div>
+                        <div class="sf-card-content">
+                            <div class="sf-card-number" id="analyzed-bookmarks">0</div>
+                            <div class="sf-card-label">已分析</div>
+                            <div class="sf-card-trend" id="analyzed-trend">--</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sf-card sf-card-warning">
+                        <div class="sf-card-icon">📂</div>
+                        <div class="sf-card-content">
+                            <div class="sf-card-number" id="categories-count">0</div>
+                            <div class="sf-card-label">分类数量</div>
+                            <div class="sf-card-trend" id="categories-trend">--</div>
+                        </div>
+                    </div>
+                    
+                    <div class="sf-card sf-card-info">
+                        <div class="sf-card-icon">🏷️</div>
+                        <div class="sf-card-content">
+                            <div class="sf-card-number" id="tags-count">0</div>
+                            <div class="sf-card-label">标签数量</div>
+                            <div class="sf-card-trend" id="tags-trend">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="sf-charts-grid">
+                    <div class="sf-chart-container">
+                        <div class="sf-chart-header">
+                            <h3 class="sf-chart-title">分类分布</h3>
+                        </div>
+                        <div class="sf-chart-content">
+                            <canvas id="category-chart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="sf-chart-container">
+                        <div class="sf-chart-header">
+                            <h3 class="sf-chart-title">实用性评分分布</h3>
+                        </div>
+                        <div class="sf-chart-content">
+                            <canvas id="rating-chart" width="400" height="300"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+
+            </section>
+
+            <!-- 分类页面 -->
+            <section class="sf-section" id="categories-section">
+                <div class="sf-section-header">
+                    <h2 class="sf-section-title">书签分类</h2>
+                </div>
+                <div class="sf-categories-grid" id="categories-grid">
+                    <!-- 动态生成分类卡片 -->
+                </div>
+            </section>
+
+            <!-- 标签页面 -->
+            <section class="sf-section" id="tags-section">
+                <div class="sf-section-header">
+                    <h2 class="sf-section-title">标签云</h2>
+                </div>
+
+                <!-- 经典词云 -->
+                <div class="sf-classic-word-cloud" id="classic-word-cloud">
+                    <!-- 动态生成词云 -->
+                </div>
+
+                <!-- 选中标签的书签展示区域 - 放在最底部 -->
+                <div class="sf-selected-tag-section" id="selected-tag-section" style="display: none;">
+                    <div class="sf-selected-tag-header">
+                        <h3 class="sf-selected-tag-title" id="selected-tag-title">标签: </h3>
+                        <button class="sf-btn-small" id="close-tag-selection">✕ 关闭</button>
+                    </div>
+                    <div class="sf-tag-bookmarks-grid" id="tag-bookmarks-grid">
+                        <!-- 动态生成书签网格 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 趋势页面 -->
+            <section class="sf-section" id="trends-section">
+                <div class="sf-section-header">
+                    <h2 class="sf-section-title">分析趋势</h2>
+                    <div class="sf-section-actions">
+                        <select class="sf-select" id="trend-period">
+                            <option value="7">最近7天</option>
+                            <option value="30">最近30天</option>
+                            <option value="90">最近90天</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 趋势概览卡片 -->
+                <div class="sf-trend-overview">
+                    <div class="sf-trend-card">
+                        <div class="sf-trend-card-icon">📈</div>
+                        <div class="sf-trend-card-content">
+                            <div class="sf-trend-card-title">书签增长</div>
+                            <div class="sf-trend-card-value" id="bookmark-growth">+0</div>
+                            <div class="sf-trend-card-subtitle">本周新增</div>
+                        </div>
+                    </div>
+
+                    <div class="sf-trend-card">
+                        <div class="sf-trend-card-icon">🤖</div>
+                        <div class="sf-trend-card-content">
+                            <div class="sf-trend-card-title">AI分析</div>
+                            <div class="sf-trend-card-value" id="analysis-growth">+0</div>
+                            <div class="sf-trend-card-subtitle">本周分析</div>
+                        </div>
+                    </div>
+
+                    <div class="sf-trend-card">
+                        <div class="sf-trend-card-icon">🏷️</div>
+                        <div class="sf-trend-card-content">
+                            <div class="sf-trend-card-title">新标签</div>
+                            <div class="sf-trend-card-value" id="tag-growth">+0</div>
+                            <div class="sf-trend-card-subtitle">本周发现</div>
+                        </div>
+                    </div>
+
+                    <div class="sf-trend-card">
+                        <div class="sf-trend-card-icon">📂</div>
+                        <div class="sf-trend-card-content">
+                            <div class="sf-trend-card-title">活跃分类</div>
+                            <div class="sf-trend-card-value" id="active-categories">0</div>
+                            <div class="sf-trend-card-subtitle">有新增书签</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="sf-trend-charts">
+                    <!-- 书签增长趋势图 -->
+                    <div class="sf-chart-container">
+                        <div class="sf-chart-header">
+                            <h3 class="sf-chart-title">📊 书签增长趋势</h3>
+                        </div>
+                        <div class="sf-chart-content">
+                            <canvas id="bookmark-trend-chart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- 分类分布图 -->
+                    <div class="sf-chart-container">
+                        <div class="sf-chart-header">
+                            <h3 class="sf-chart-title">🥧 分类分布</h3>
+                        </div>
+                        <div class="sf-chart-content">
+                            <canvas id="category-pie-chart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 热门趋势 -->
+                <div class="sf-trend-insights">
+                    <div class="sf-insight-card">
+                        <div class="sf-insight-header">
+                            <h3 class="sf-insight-title">🔥 热门标签趋势</h3>
+                        </div>
+                        <div class="sf-insight-content" id="trending-tags">
+                            <div class="sf-insight-loading">正在分析趋势数据...</div>
+                        </div>
+                    </div>
+
+                    <div class="sf-insight-card">
+                        <div class="sf-insight-header">
+                            <h3 class="sf-insight-title">📈 分类增长排行</h3>
+                        </div>
+                        <div class="sf-insight-content" id="category-growth">
+                            <div class="sf-insight-loading">正在计算增长数据...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 书签详情页面 -->
+            <section class="sf-section" id="bookmarks-section">
+                <div class="sf-section-header">
+                    <h2 class="sf-section-title">书签详情</h2>
+                    <div class="sf-section-actions">
+                        <div class="sf-search-container">
+                            <input type="text" class="sf-search-input" placeholder="搜索书签..." id="bookmark-search">
+                            <button class="sf-search-btn">🔍</button>
+                        </div>
+                        <div class="sf-view-toggle">
+                            <button class="sf-view-btn active" data-view="list" id="list-view-btn" title="列表视图">
+                                <span class="sf-view-icon">☰</span>
+                            </button>
+                            <button class="sf-view-btn" data-view="grid" id="grid-view-btn" title="网格视图">
+                                <span class="sf-view-icon">⊞</span>
+                            </button>
+                        </div>
+                        <div class="sf-filter-container">
+                            <select class="sf-select" id="category-filter">
+                                <option value="">所有分类</option>
+                            </select>
+                            <select class="sf-select" id="rating-filter">
+                                <option value="">所有评分</option>
+                                <option value="9-10">9-10分</option>
+                                <option value="7-8">7-8分</option>
+                                <option value="5-6">5-6分</option>
+                                <option value="0-4">0-4分</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="sf-bookmarks-container" id="bookmarks-container">
+                    <!-- 动态生成书签列表 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="sf-loading-overlay" id="loading-overlay">
+        <div class="sf-loading-spinner"></div>
+        <div class="sf-loading-text">正在加载数据...</div>
+    </div>
+
+    <!-- 脚本文件 -->
+    <script src="chart.min.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

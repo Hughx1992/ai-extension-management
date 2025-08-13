@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器 - 截图生成</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .screenshot-container {
+            width: 1280px;
+            height: 800px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 20px auto;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .browser-bar {
+            height: 40px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+        }
+        
+        .browser-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .browser-button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .close { background: #ff5f57; }
+        .minimize { background: #ffbd2e; }
+        .maximize { background: #28ca42; }
+        
+        .address-bar {
+            flex: 1;
+            margin-left: 20px;
+            height: 24px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .content-area {
+            height: calc(100% - 41px);
+            display: flex;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+            padding: 20px;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background: white;
+        }
+        
+        .feature-showcase {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .feature-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 16px;
+        }
+        
+        .feature-subtitle {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .feature-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .feature-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        
+        .feature-desc {
+            font-size: 14px;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+        
+        .demo-section {
+            margin-top: 40px;
+        }
+        
+        .demo-browser {
+            background: #2c3e50;
+            border-radius: 8px;
+            padding: 20px;
+            color: white;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+        }
+        
+        .demo-line {
+            margin: 8px 0;
+        }
+        
+        .success { color: #2ecc71; }
+        .warning { color: #f39c12; }
+        .info { color: #3498db; }
+        
+        .watermark {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- 截图1: 主要功能展示 -->
+    <div class="screenshot-container" id="screenshot1">
+        <div class="browser-bar">
+            <div class="browser-buttons">
+                <div class="browser-button close"></div>
+                <div class="browser-button minimize"></div>
+                <div class="browser-button maximize"></div>
+            </div>
+            <div class="address-bar">chrome-extension://ai-bookmark-manager/dashboard/analysis-dashboard.html</div>
+        </div>
+        <div class="content-area">
+            <div class="feature-showcase">
+                <div class="feature-title">🤖 AI书签管理器</div>
+                <div class="feature-subtitle">让书签管理更智能、更高效</div>
+                
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧠</div>
+                        <div class="feature-name">AI智能分类</div>
+                        <div class="feature-desc">自动分析书签内容，智能归类整理，支持多种AI服务</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <div class="feature-name">智能搜索</div>
+                        <div class="feature-desc">多维度搜索，模糊匹配，快速定位目标书签</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔄</div>
+                        <div class="feature-name">重复检测</div>
+                        <div class="feature-desc">智能识别重复书签，一键清理，保持整洁</div>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <div class="feature-name">数据分析</div>
+                        <div class="feature-desc">美观的可视化界面，统计分析，趋势图表</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="watermark">AI书签管理器 v1.0.0</div>
+    </div>
+
+    <!-- 截图2: AI分析演示 -->
+    <div class="screenshot-container" id="screenshot2">
+        <div class="browser-bar">
+            <div class="browser-buttons">
+                <div class="browser-button close"></div>
+                <div class="browser-button minimize"></div>
+                <div class="browser-button maximize"></div>
+            </div>
+            <div class="address-bar">AI书签分析演示</div>
+        </div>
+        <div class="content-area">
+            <div class="feature-showcase">
+                <div class="feature-title">🚀 AI分析演示</div>
+                <div class="feature-subtitle">看看AI如何智能分析您的书签</div>
+                
+                <div class="demo-section">
+                    <div class="demo-browser">
+                        <div class="demo-line">🤖 <span class="info">正在启动AI书签分析...</span></div>
+                        <div class="demo-line">📚 <span class="info">发现 156 个书签待分析</span></div>
+                        <div class="demo-line">🔍 <span class="info">使用火山引擎豆包AI服务</span></div>
+                        <div class="demo-line">✅ <span class="success">分析完成: GitHub - 开发工具 → 编程开发</span></div>
+                        <div class="demo-line">✅ <span class="success">分析完成: 掘金 - 技术社区 → 编程开发</span></div>
+                        <div class="demo-line">✅ <span class="success">分析完成: 设计师导航 → 设计资源</span></div>
+                        <div class="demo-line">⚠️ <span class="warning">发现重复书签: Stack Overflow (2个)</span></div>
+                        <div class="demo-line">🎉 <span class="success">分析完成! 共分类 156 个书签，发现 3 个重复项</span></div>
+                        <div class="demo-line">📊 <span class="info">生成分析报告和可视化图表</span></div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; display: flex; justify-content: center; gap: 20px;">
+                    <div style="background: #e8f5e8; padding: 15px 25px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #27ae60;">156</div>
+                        <div style="font-size: 14px; color: #7f8c8d;">书签已分类</div>
+                    </div>
+                    <div style="background: #fff3cd; padding: 15px 25px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #f39c12;">3</div>
+                        <div style="font-size: 14px; color: #7f8c8d;">重复检测</div>
+                    </div>
+                    <div style="background: #e3f2fd; padding: 15px 25px; border-radius: 8px; text-align: center;">
+                        <div style="font-size: 24px; font-weight: bold; color: #3498db;">12</div>
+                        <div style="font-size: 14px; color: #7f8c8d;">智能分组</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="watermark">AI书签管理器 - 智能分析</div>
+    </div>
+
+    <script>
+        // 截图说明
+        console.log('📸 截图生成指南:');
+        console.log('1. 使用浏览器截图工具或扩展');
+        console.log('2. 截图尺寸: 1280x800 或 640x400');
+        console.log('3. 保存为PNG格式');
+        console.log('4. 文件大小控制在2MB以内');
+        console.log('5. 确保文字清晰可读');
+        
+        // 自动调整截图容器
+        function adjustScreenshots() {
+            const containers = document.querySelectorAll('.screenshot-container');
+            containers.forEach((container, index) => {
+                container.style.marginBottom = '40px';
+                if (index > 0) {
+                    container.style.pageBreakBefore = 'always';
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', adjustScreenshots);
+    </script>
+</body>
+</html>

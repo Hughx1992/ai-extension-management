@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器 - 设置</title>
+    <link rel="stylesheet" href="../styles/common.css">
+    <link rel="stylesheet" href="../styles/options.css">
+</head>
+<body>
+    <div class="options-container">
+        <!-- 头部 -->
+        <header class="options-header">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="../icons/icon48.png" alt="AI书签管理器" class="logo-icon">
+                    <div class="logo-text">
+                        <h1>AI书签管理器</h1>
+                        <p>智能书签管理，让收藏更有价值</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn secondary" id="export-settings">导出设置</button>
+                    <button class="btn secondary" id="import-settings">导入设置</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主要内容 -->
+        <main class="options-main">
+            <!-- 侧边导航 -->
+            <nav class="options-nav">
+                <div class="nav-section">
+                    <h3>配置</h3>
+                    <ul class="nav-list">
+                        <li><a href="#ai-config" class="nav-link active">🤖 AI服务配置</a></li>
+                        <li><a href="#analysis-settings" class="nav-link">⚙️ 分析设置</a></li>
+                        <li><a href="#cost-control" class="nav-link">💰 成本控制</a></li>
+                    </ul>
+                </div>
+                <div class="nav-section">
+                    <h3>管理</h3>
+                    <ul class="nav-list">
+                        <li><a href="#data-management" class="nav-link">📊 数据管理</a></li>
+                        <li><a href="#backup-restore" class="nav-link">💾 备份恢复</a></li>
+                    </ul>
+                </div>
+                <div class="nav-section">
+                    <h3>其他</h3>
+                    <ul class="nav-list">
+                        <li><a href="#about" class="nav-link">ℹ️ 关于</a></li>
+                        <li><a href="#help" class="nav-link">❓ 帮助</a></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- 内容区域 -->
+            <div class="options-content">
+                <!-- AI服务配置 -->
+                <section class="content-section active" id="ai-config">
+                    <div class="section-header">
+                        <h2>🤖 AI服务配置</h2>
+                        <p>配置您的AI服务商，开始智能书签分析</p>
+                    </div>
+
+                    <!-- 推荐配置方案 -->
+                    <div class="config-recommendations">
+                        <h3>推荐配置方案</h3>
+                        <div class="recommendation-cards">
+                            <div class="recommendation-card" data-config="economic">
+                                <div class="card-header">
+                                    <h4>经济实用型</h4>
+                                    <span class="badge primary">推荐</span>
+                                </div>
+                                <div class="card-content">
+                                    <div class="provider-combo">
+                                        <span class="primary-provider">火山引擎豆包</span>
+                                        <span class="plus">+</span>
+                                        <span class="backup-provider">通义千问</span>
+                                    </div>
+                                    <div class="cost-info">
+                                        <span class="cost">¥10-30/月</span>
+                                        <span class="description">适合日常使用，性价比高</span>
+                                    </div>
+                                </div>
+                                <button class="btn primary card-action">选择此方案</button>
+                            </div>
+
+                            <div class="recommendation-card" data-config="professional">
+                                <div class="card-header">
+                                    <h4>专业高质量</h4>
+                                </div>
+                                <div class="card-content">
+                                    <div class="provider-combo">
+                                        <span class="primary-provider">Moonshot AI</span>
+                                        <span class="plus">+</span>
+                                        <span class="backup-provider">智谱清言</span>
+                                    </div>
+                                    <div class="cost-info">
+                                        <span class="cost">¥30-100/月</span>
+                                        <span class="description">高质量分析，专业用户首选</span>
+                                    </div>
+                                </div>
+                                <button class="btn secondary card-action">选择此方案</button>
+                            </div>
+
+                            <div class="recommendation-card" data-config="free">
+                                <div class="card-header">
+                                    <h4>完全免费</h4>
+                                </div>
+                                <div class="card-content">
+                                    <div class="provider-combo">
+                                        <span class="primary-provider">本地模型</span>
+                                        <span class="plus">+</span>
+                                        <span class="backup-provider">免费额度</span>
+                                    </div>
+                                    <div class="cost-info">
+                                        <span class="cost">¥0/月</span>
+                                        <span class="description">完全免费，隐私安全</span>
+                                    </div>
+                                </div>
+                                <button class="btn secondary card-action">选择此方案</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI服务商选择 -->
+                    <div class="provider-selection">
+                        <h3>选择AI服务商</h3>
+                        <div class="provider-tabs">
+                            <button class="tab-btn active" data-region="domestic">国内服务商</button>
+                            <button class="tab-btn" data-region="international">国外服务商</button>
+                            <button class="tab-btn" data-region="local">本地模型</button>
+                        </div>
+
+                        <!-- 国内服务商 -->
+                        <div class="provider-grid active" data-region="domestic">
+                            <div class="provider-card" data-provider="doubao">
+                                <div class="provider-header">
+                                    <div class="provider-icon">🔥</div>
+                                    <div class="provider-info">
+                                        <h4>火山引擎豆包</h4>
+                                        <div class="provider-tags">
+                                            <span class="tag cost-low">成本低</span>
+                                            <span class="tag speed-fast">速度快</span>
+                                            <span class="tag chinese-excellent">中文优秀</span>
+                                        </div>
+                                    </div>
+                                    <div class="provider-status">
+                                        <span class="status-dot" id="doubao-status"></span>
+                                    </div>
+                                </div>
+                                <div class="provider-details">
+                                    <p>字节跳动旗下AI服务，中文理解能力强，成本低廉，特别适合中文网站分析。</p>
+                                    <div class="provider-specs">
+                                        <span>💰 ¥0.008/千tokens</span>
+                                        <span>⚡ 响应快速</span>
+                                        <span>🇨🇳 中文优化</span>
+                                    </div>
+                                </div>
+                                <button class="btn primary provider-config-btn">配置</button>
+                            </div>
+
+                            <div class="provider-card" data-provider="qwen">
+                                <div class="provider-header">
+                                    <div class="provider-icon">🌟</div>
+                                    <div class="provider-info">
+                                        <h4>阿里通义千问</h4>
+                                        <div class="provider-tags">
+                                            <span class="tag cost-low">成本低</span>
+                                            <span class="tag speed-fast">速度快</span>
+                                            <span class="tag ecommerce">电商专家</span>
+                                        </div>
+                                    </div>
+                                    <div class="provider-status">
+                                        <span class="status-dot" id="qwen-status"></span>
+                                    </div>
+                                </div>
+                                <div class="provider-details">
+                                    <p>阿里云AI服务，对电商和企业应用理解深入，稳定可靠。</p>
+                                    <div class="provider-specs">
+                                        <span>💰 ¥0.004/千tokens</span>
+                                        <span>🛒 电商理解强</span>
+                                        <span>🏢 企业级</span>
+                                    </div>
+                                </div>
+                                <button class="btn secondary provider-config-btn">配置</button>
+                            </div>
+
+                            <!-- 更多服务商卡片... -->
+                        </div>
+
+                        <!-- 国外服务商 -->
+                        <div class="provider-grid" data-region="international">
+                            <div class="provider-card" data-provider="openai">
+                                <div class="provider-header">
+                                    <div class="provider-icon">🤖</div>
+                                    <div class="provider-info">
+                                        <h4>OpenAI GPT</h4>
+                                        <div class="provider-tags">
+                                            <span class="tag cost-high">成本高</span>
+                                            <span class="tag quality-excellent">质量优秀</span>
+                                        </div>
+                                    </div>
+                                    <div class="provider-status">
+                                        <span class="status-dot" id="openai-status"></span>
+                                    </div>
+                                </div>
+                                <div class="provider-details">
+                                    <p>OpenAI的GPT模型，分析质量极高，但成本相对较高。</p>
+                                    <div class="provider-specs">
+                                        <span>💰 $0.002/千tokens</span>
+                                        <span>🎯 分析精准</span>
+                                        <span>🌍 全球领先</span>
+                                    </div>
+                                </div>
+                                <button class="btn secondary provider-config-btn">配置</button>
+                            </div>
+                        </div>
+
+                        <!-- 本地模型 -->
+                        <div class="provider-grid" data-region="local">
+                            <div class="provider-card" data-provider="local">
+                                <div class="provider-header">
+                                    <div class="provider-icon">🏠</div>
+                                    <div class="provider-info">
+                                        <h4>本地模型 (Ollama)</h4>
+                                        <div class="provider-tags">
+                                            <span class="tag cost-free">完全免费</span>
+                                            <span class="tag privacy-safe">隐私安全</span>
+                                        </div>
+                                    </div>
+                                    <div class="provider-status">
+                                        <span class="status-dot" id="local-status"></span>
+                                    </div>
+                                </div>
+                                <div class="provider-details">
+                                    <p>使用本地部署的开源模型，完全免费，数据不会上传到云端。</p>
+                                    <div class="provider-specs">
+                                        <span>💰 完全免费</span>
+                                        <span>🔒 隐私保护</span>
+                                        <span>📱 离线可用</span>
+                                    </div>
+                                </div>
+                                <button class="btn secondary provider-config-btn">配置</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 其他配置部分... -->
+                <section class="content-section" id="analysis-settings">
+                    <div class="section-header">
+                        <h2>⚙️ 分析设置</h2>
+                        <p>配置AI分析的行为和参数</p>
+                    </div>
+                    
+                    <div class="settings-form">
+                        <div class="form-group">
+                            <label class="form-label">自动分析新书签</label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="auto-analyze" checked>
+                                <span class="checkmark"></span>
+                                启用自动分析
+                            </label>
+                            <p class="form-help">新添加的书签将自动进行AI分析</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">分析深度</label>
+                            <select class="form-select" id="analysis-depth">
+                                <option value="quick">快速分析 (1-2秒)</option>
+                                <option value="standard" selected>标准分析 (2-5秒)</option>
+                                <option value="deep">深度分析 (5-10秒)</option>
+                            </select>
+                            <p class="form-help">更深度的分析会提供更准确的结果，但耗时更长</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">批量处理大小</label>
+                            <select class="form-select" id="batch-size">
+                                <option value="5">5个书签</option>
+                                <option value="10" selected>10个书签</option>
+                                <option value="20">20个书签</option>
+                                <option value="50">50个书签</option>
+                            </select>
+                            <p class="form-help">每次批量分析的书签数量</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 成本控制 -->
+                <section class="content-section" id="cost-control">
+                    <div class="section-header">
+                        <h2>💰 成本控制</h2>
+                        <p>管理AI服务的使用成本和限额</p>
+                    </div>
+                    
+                    <div class="cost-settings">
+                        <div class="usage-overview">
+                            <h3>使用概览</h3>
+                            <div class="usage-cards">
+                                <div class="usage-card">
+                                    <div class="usage-label">今日使用</div>
+                                    <div class="usage-amount">¥2.50</div>
+                                    <div class="usage-limit">/ ¥5.00</div>
+                                </div>
+                                <div class="usage-card">
+                                    <div class="usage-label">本月使用</div>
+                                    <div class="usage-amount">¥45.20</div>
+                                    <div class="usage-limit">/ ¥100.00</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="limit-settings">
+                            <h3>限额设置</h3>
+                            <div class="form-group">
+                                <label class="form-label">每日限额 (¥)</label>
+                                <input type="number" class="form-input" id="daily-limit" value="5" min="0" max="100" step="1">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">每月限额 (¥)</label>
+                                <input type="number" class="form-input" id="monthly-limit" value="100" min="0" max="1000" step="10">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 底部 -->
+        <footer class="options-footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <p>&copy; 2025 AI书签管理器. 版本 1.0.0</p>
+                </div>
+                <div class="footer-actions">
+                    <button class="btn primary" id="save-settings">保存设置</button>
+                    <button class="btn secondary" id="reset-settings">重置为默认</button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- API配置模态框 -->
+    <div class="modal hidden" id="api-config-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">配置 AI 服务</h3>
+                <button class="modal-close" id="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">API密钥</label>
+                    <div class="input-with-button">
+                        <input type="password" id="api-key-input" class="form-input" placeholder="请输入API密钥">
+                        <button type="button" class="btn ghost" id="toggle-password">👁️</button>
+                    </div>
+                    <p class="form-help">
+                        <a href="#" id="get-api-key-link" target="_blank">如何获取API密钥？</a>
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">选择模型</label>
+                    <select id="model-select" class="form-select">
+                        <!-- 动态生成选项 -->
+                    </select>
+                </div>
+
+                <div class="advanced-config">
+                    <button type="button" class="toggle-advanced" id="toggle-advanced">
+                        <span>高级设置</span>
+                        <span class="arrow">▼</span>
+                    </button>
+                    
+                    <div class="advanced-fields hidden" id="advanced-fields">
+                        <div class="form-group">
+                            <label class="form-label">最大Token数</label>
+                            <input type="number" id="max-tokens" value="1000" min="100" max="4000" class="form-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">创造性 (Temperature)</label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.3" class="form-range">
+                            <span class="range-value" id="temperature-value">0.3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn secondary" id="test-connection">测试连接</button>
+                <button type="button" class="btn primary" id="save-api-config">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div class="notification hidden" id="notification">
+        <div class="notification-content">
+            <span class="notification-icon"></span>
+            <span class="notification-message"></span>
+        </div>
+    </div>
+
+    <script src="options.js"></script>
+</body>
+</html>

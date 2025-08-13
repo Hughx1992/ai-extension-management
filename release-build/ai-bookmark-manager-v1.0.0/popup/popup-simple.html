@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器</title>
+    <style>
+        body {
+            width: 350px;
+            height: 400px;
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f9fafb;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4F46E5, #6366F1);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .test-button {
+            width: 100%;
+            padding: 12px;
+            background: #4F46E5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        .test-button:hover {
+            background: #4338CA;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        
+        .status.success {
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+        
+        .status.error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+        
+        .info {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 AI书签管理器</h1>
+        <p style="margin: 5px 0 0 0; font-size: 12px; opacity: 0.9;">智能书签管理工具</p>
+    </div>
+    
+    <div class="content">
+        <button class="test-button" id="testBtn">🧪 测试扩展功能</button>
+        <button class="test-button" id="openOptions">⚙️ 打开设置页面</button>
+        <button class="test-button" id="getBookmarks">📚 获取书签数量</button>
+        
+        <div id="status" class="status" style="display: none;"></div>
+        
+        <div class="info">
+            <p><strong>当前状态：</strong>扩展已加载</p>
+            <p><strong>版本：</strong>1.0.0</p>
+            <p><strong>说明：</strong>这是一个简化的测试界面，用于验证扩展的基本功能。</p>
+        </div>
+    </div>
+
+    <script>
+        // 显示状态信息
+        function showStatus(message, type = 'success') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+        
+        // 测试扩展功能
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            try {
+                console.log('🧪 开始测试扩展功能...');
+                
+                // 测试Chrome APIs
+                if (typeof chrome === 'undefined') {
+                    throw new Error('Chrome API不可用');
+                }
+                
+                // 测试书签API
+                if (typeof chrome.bookmarks === 'undefined') {
+                    throw new Error('书签API不可用');
+                }
+                
+                // 测试存储API
+                if (typeof chrome.storage === 'undefined') {
+                    throw new Error('存储API不可用');
+                }
+                
+                // 测试运行时API
+                if (typeof chrome.runtime === 'undefined') {
+                    throw new Error('运行时API不可用');
+                }
+                
+                // 测试存储功能
+                await new Promise((resolve, reject) => {
+                    chrome.storage.local.set({test: 'hello'}, () => {
+                        if (chrome.runtime.lastError) {
+                            reject(chrome.runtime.lastError);
+                        } else {
+                            resolve();
+                        }
+                    });
+                });
+                
+                // 测试读取功能
+                await new Promise((resolve, reject) => {
+                    chrome.storage.local.get(['test'], (result) => {
+                        if (chrome.runtime.lastError) {
+                            reject(chrome.runtime.lastError);
+                        } else if (result.test !== 'hello') {
+                            reject(new Error('存储数据不匹配'));
+                        } else {
+                            resolve();
+                        }
+                    });
+                });
+                
+                console.log('✅ 所有测试通过！');
+                showStatus('✅ 扩展功能测试通过！', 'success');
+                
+            } catch (error) {
+                console.error('❌ 测试失败:', error);
+                showStatus('❌ 测试失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 打开设置页面
+        document.getElementById('openOptions').addEventListener('click', () => {
+            try {
+                chrome.tabs.create({ 
+                    url: chrome.runtime.getURL('options/options.html') 
+                });
+                showStatus('✅ 设置页面已打开', 'success');
+            } catch (error) {
+                console.error('打开设置页面失败:', error);
+                showStatus('❌ 打开设置页面失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 获取书签数量
+        document.getElementById('getBookmarks').addEventListener('click', () => {
+            try {
+                chrome.bookmarks.getTree((bookmarkTreeNodes) => {
+                    let count = 0;
+                    
+                    function countBookmarks(nodes) {
+                        for (const node of nodes) {
+                            if (node.url) {
+                                count++;
+                            }
+                            if (node.children) {
+                                countBookmarks(node.children);
+                            }
+                        }
+                    }
+                    
+                    countBookmarks(bookmarkTreeNodes);
+                    
+                    console.log('📚 书签数量:', count);
+                    showStatus(`📚 找到 ${count} 个书签`, 'success');
+                });
+            } catch (error) {
+                console.error('获取书签失败:', error);
+                showStatus('❌ 获取书签失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 页面加载完成
+        console.log('🚀 AI书签管理器 Popup 已加载');
+        console.log('📍 当前URL:', window.location.href);
+        console.log('🔧 Chrome API可用:', typeof chrome !== 'undefined');
+    </script>
+</body>
+</html>

@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器 - 测试版</title>
+    <style>
+        body {
+            width: 400px;
+            min-height: 500px;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-btn {
+            background: #4F46E5;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-btn:hover {
+            background: #4338CA;
+        }
+
+        .settings-btn {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 8px;
+            transition: all 0.2s;
+        }
+
+        .settings-btn:hover {
+            background: #e5e7eb;
+            transform: rotate(90deg);
+        }
+
+        .search-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            background: rgba(79, 70, 229, 0.1);
+            border-color: #4F46E5;
+        }
+
+        .option-btn.active {
+            background: #4F46E5;
+            color: white;
+            border-color: #4F46E5;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn.primary {
+            background: #4F46E5;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: #4338CA;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .action-btn.secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-1px);
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            min-height: 200px;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 40px 0;
+        }
+
+        .result-item {
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+        }
+
+        .result-item:hover {
+            background: #f8f9fa;
+        }
+
+        .result-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .result-url {
+            font-size: 12px;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .analyzed-item {
+            border-left: 3px solid #3b82f6;
+        }
+
+        .analysis-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .analysis-category {
+            font-weight: 500;
+            color: #1e40af;
+            margin-bottom: 4px;
+        }
+
+        .analysis-tags {
+            margin-bottom: 4px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 10px;
+            margin-right: 4px;
+            margin-bottom: 2px;
+        }
+
+        .analysis-description {
+            color: #4b5563;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .analysis-meta {
+            color: #6b7280;
+            font-size: 10px;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.hidden {
+            display: none;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80%;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #374151;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 16px 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        /* 提供商标签页 */
+        .provider-tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .provider-tab {
+            background: none;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .provider-tab:hover {
+            color: #374151;
+        }
+
+        .provider-tab.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-with-button {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-with-button .form-input {
+            flex: 1;
+        }
+
+        .btn-toggle-password {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-toggle-password:hover {
+            background: #e5e7eb;
+        }
+
+        .form-help {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .form-help a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .form-help a:hover {
+            text-decoration: underline;
+        }
+
+        .advanced-toggle {
+            margin: 16px 0;
+        }
+
+        .advanced-toggle button {
+            background: none;
+            border: none;
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 0;
+        }
+
+        .advanced-toggle button:hover {
+            text-decoration: underline;
+        }
+
+        .advanced-fields.hidden {
+            display: none;
+        }
+
+        .form-range {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .range-value {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* 按钮样式 */
+        .btn-primary, .btn-secondary {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 6px;
+            color: white;
+            font-size: 13px;
+            z-index: 10001;
+            max-width: 320px;
+            word-wrap: break-word;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            white-space: pre-line;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+        }
+
+        .notification.success {
+            background: #10b981;
+        }
+
+        .notification.error {
+            background: #ef4444;
+        }
+
+        .notification.info {
+            background: #3b82f6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .suggestion-item:hover {
+            background: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-icon {
+            margin-right: 8px;
+            opacity: 0.6;
+        }
+
+        .suggestion-text {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .analyzed-item {
+            border-left: 3px solid #10b981;
+        }
+
+        .analysis-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f0fdf4;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .analysis-category {
+            font-weight: 500;
+            color: #059669;
+            margin-bottom: 4px;
+        }
+
+        .analysis-tags {
+            margin-bottom: 4px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            margin-right: 4px;
+        }
+
+        .analysis-description {
+            color: #374151;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .analysis-meta {
+            color: #6b7280;
+            font-size: 10px;
+        }
+
+        .batch-operations {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .batch-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .batch-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .batch-btn.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .batch-btn.danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+        }
+
+        .duplicate-item {
+            border-left: 3px solid #f59e0b;
+        }
+
+        .duplicate-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: #fef3c7;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .duplicate-title {
+            font-weight: 500;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .duplicate-bookmarks {
+            margin: 8px 0;
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 4px;
+        }
+
+        .duplicate-bookmark {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 8px;
+            margin: 2px 0;
+            border-radius: 3px;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .duplicate-bookmark:hover {
+            background: #e5e7eb;
+        }
+
+        .duplicate-bookmark.selected {
+            background: #dbeafe;
+            border: 1px solid #3b82f6;
+        }
+
+        .bookmark-title {
+            flex: 1;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .bookmark-folder {
+            font-size: 10px;
+            color: #6b7280;
+            margin: 0 8px;
+        }
+
+        .keep-btn {
+            padding: 2px 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 3px;
+            background: white;
+            cursor: pointer;
+            font-size: 10px;
+            color: #374151;
+        }
+
+        .keep-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .duplicate-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .action-btn.danger {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #dc2626;
+        }
+
+        .action-btn.danger:hover {
+            background: #fecaca;
+        }
+
+        .category-section {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            background: #f3f4f6;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .category-bookmarks {
+            margin-left: 12px;
+        }
+
+        .category-item {
+            border-left: 3px solid #6366f1;
+            margin-bottom: 8px;
+        }
+
+        .bookmark-tags {
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🤖 AI书签管理器</h1>
+            <div class="subtitle">测试版本 v1.0</div>
+        </header>
+
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="搜索书签...">
+                <button class="search-btn" id="search-btn">搜索</button>
+                <button class="settings-btn" id="settings-btn" title="AI配置">⚙️</button>
+            </div>
+
+            <!-- 搜索选项 -->
+            <div class="search-options">
+                <button class="option-btn active" data-type="all">全部</button>
+                <button class="option-btn" data-type="title">标题</button>
+                <button class="option-btn" data-type="url">网址</button>
+                <button class="option-btn" data-type="ai">AI搜索</button>
+            </div>
+
+            <!-- 统计信息 -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-bookmarks">0</div>
+                    <div class="stat-label">总书签数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="analyzed-count">0</div>
+                    <div class="stat-label">已分析</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="search-results">0</div>
+                    <div class="stat-label">搜索结果</div>
+                </div>
+            </div>
+
+            <!-- 快速操作 -->
+            <div class="quick-actions">
+                <button class="action-btn primary" id="analyze-bookmarks">🤖 AI分析</button>
+                <button class="action-btn secondary" id="show-analyzed">📊 查看分析</button>
+            </div>
+
+            <!-- 批量操作 -->
+            <div class="batch-operations">
+                <button class="batch-btn" id="batch-analyze">批量分析</button>
+                <button class="batch-btn" id="detect-duplicates">检测重复</button>
+                <button class="batch-btn" id="classify-bookmarks">智能分类</button>
+                <button class="batch-btn danger" id="clear-analysis">🗑️ 清除分析</button>
+            </div>
+        </div>
+
+        <!-- 结果区域 -->
+        <div class="results-section" id="results-section">
+            <div class="loading">
+                📚 请点击"测试书签"加载书签数据
+            </div>
+        </div>
+    </div>
+
+    <!-- API配置模态框 -->
+    <div class="modal hidden" id="api-config-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>AI API 配置</h3>
+                <button class="modal-close" id="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="provider-tabs">
+                    <button class="provider-tab active" data-provider="doubao">火山引擎豆包</button>
+                    <button class="provider-tab" data-provider="qwen">阿里通义千问</button>
+                    <button class="provider-tab" data-provider="openai">OpenAI</button>
+                    <button class="provider-tab" data-provider="local">本地模型</button>
+                </div>
+
+                <div class="provider-config" id="provider-config">
+                    <div class="form-group">
+                        <label class="form-label">API密钥</label>
+                        <div class="input-with-button">
+                            <input type="password" id="api-key-input" class="form-input" placeholder="请输入API密钥">
+                            <button type="button" class="btn-toggle-password" id="toggle-password">👁️</button>
+                        </div>
+                        <p class="form-help">
+                            <a href="#" id="get-api-key-link" target="_blank">如何获取API密钥？</a>
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">API端点</label>
+                        <input type="text" id="api-endpoint" class="form-input" placeholder="API端点地址">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">模型名称</label>
+                        <select id="model-select" class="form-select">
+                            <option value="">选择模型...</option>
+                        </select>
+                    </div>
+
+                    <div class="advanced-toggle">
+                        <button type="button" id="toggle-advanced">高级设置 ▼</button>
+                    </div>
+
+                    <div class="advanced-fields hidden" id="advanced-fields">
+                        <div class="form-group">
+                            <label class="form-label">最大Token数</label>
+                            <input type="number" id="max-tokens" value="1000" min="100" max="4000" class="form-input">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">创造性 (Temperature)</label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.3" class="form-range">
+                            <span class="range-value" id="temperature-value">0.3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="test-connection">测试连接</button>
+                <button type="button" class="btn-primary" id="save-api-config">保存配置</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../utils/search-engine.js"></script>
+    <script src="popup-test.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+/* Content Script 样式 - 注入到网页中的样式 */
+
+/* 确保样式不会影响原网页 */
+.ai-bookmark-extension * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* 浮动分析按钮 */
+.ai-bookmark-float-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    cursor: pointer;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+    transition: all 0.3s ease;
+    opacity: 0.9;
+}
+
+.ai-bookmark-float-btn:hover {
+    transform: scale(1.1);
+    opacity: 1;
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+}
+
+.ai-bookmark-float-btn:active {
+    transform: scale(0.95);
+}
+
+/* 隐藏状态 */
+.ai-bookmark-float-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.8);
+}
+
+/* 分析进度指示器 */
+.ai-bookmark-progress {
+    position: fixed;
+    top: 90px;
+    right: 20px;
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 10001;
+    min-width: 280px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    border: 1px solid #E5E7EB;
+}
+
+.ai-bookmark-progress.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ai-bookmark-progress-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.ai-bookmark-progress-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-bookmark-progress-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #6B7280;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.ai-bookmark-progress-close:hover {
+    background: #F3F4F6;
+    color: #374151;
+}
+
+.ai-bookmark-progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #F3F4F6;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.ai-bookmark-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4F46E5, #10B981);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+    width: 0%;
+}
+
+.ai-bookmark-progress-text {
+    font-size: 12px;
+    color: #6B7280;
+    text-align: center;
+}
+
+/* 分析结果卡片 */
+.ai-bookmark-result {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    z-index: 10002;
+    max-width: 320px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    border: 1px solid #E5E7EB;
+}
+
+.ai-bookmark-result.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ai-bookmark-result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.ai-bookmark-result-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1F2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-bookmark-result-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    color: #6B7280;
+    cursor: pointer;
+    padding: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.ai-bookmark-result-close:hover {
+    background: #F3F4F6;
+    color: #374151;
+}
+
+.ai-bookmark-result-content {
+    margin-bottom: 16px;
+}
+
+.ai-bookmark-result-item {
+    margin-bottom: 12px;
+}
+
+.ai-bookmark-result-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #6B7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.ai-bookmark-result-value {
+    font-size: 14px;
+    color: #1F2937;
+    line-height: 1.4;
+}
+
+.ai-bookmark-result-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ai-bookmark-result-tag {
+    background: #EEF2FF;
+    color: #4F46E5;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+.ai-bookmark-result-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-bookmark-result-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.ai-bookmark-result-btn.primary {
+    background: #4F46E5;
+    color: white;
+}
+
+.ai-bookmark-result-btn.primary:hover {
+    background: #4338CA;
+}
+
+.ai-bookmark-result-btn.secondary {
+    background: #F3F4F6;
+    color: #374151;
+    border: 1px solid #D1D5DB;
+}
+
+.ai-bookmark-result-btn.secondary:hover {
+    background: #E5E7EB;
+}
+
+/* 通知提示 */
+.ai-bookmark-notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1F2937;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 10003;
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+    transition: all 0.3s ease;
+    max-width: 400px;
+    text-align: center;
+}
+
+.ai-bookmark-notification.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.ai-bookmark-notification.success {
+    background: #10B981;
+}
+
+.ai-bookmark-notification.error {
+    background: #EF4444;
+}
+
+.ai-bookmark-notification.warning {
+    background: #F59E0B;
+}
+
+/* 页面高亮效果 */
+.ai-bookmark-highlight {
+    position: relative;
+}
+
+.ai-bookmark-highlight::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #4F46E5, #10B981);
+    border-radius: 4px;
+    z-index: -1;
+    opacity: 0.3;
+    animation: ai-bookmark-pulse 2s infinite;
+}
+
+@keyframes ai-bookmark-pulse {
+    0%, 100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.6;
+        transform: scale(1.02);
+    }
+}
+
+/* 加载动画 */
+.ai-bookmark-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #E5E7EB;
+    border-top: 2px solid #4F46E5;
+    border-radius: 50%;
+    animation: ai-bookmark-spin 1s linear infinite;
+}
+
+@keyframes ai-bookmark-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .ai-bookmark-float-btn {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+        top: 16px;
+        right: 16px;
+    }
+    
+    .ai-bookmark-progress,
+    .ai-bookmark-result {
+        top: 80px;
+        right: 16px;
+        left: 16px;
+        max-width: none;
+    }
+    
+    .ai-bookmark-notification {
+        left: 16px;
+        right: 16px;
+        transform: none;
+        max-width: none;
+    }
+    
+    .ai-bookmark-notification.show {
+        transform: none;
+    }
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+    .ai-bookmark-progress,
+    .ai-bookmark-result {
+        background: #1F2937;
+        border-color: #374151;
+        color: #F9FAFB;
+    }
+    
+    .ai-bookmark-progress-title,
+    .ai-bookmark-result-title,
+    .ai-bookmark-result-value {
+        color: #F9FAFB;
+    }
+    
+    .ai-bookmark-progress-close,
+    .ai-bookmark-result-close {
+        color: #9CA3AF;
+    }
+    
+    .ai-bookmark-progress-close:hover,
+    .ai-bookmark-result-close:hover {
+        background: #374151;
+        color: #D1D5DB;
+    }
+    
+    .ai-bookmark-result-btn.secondary {
+        background: #374151;
+        color: #D1D5DB;
+        border-color: #4B5563;
+    }
+    
+    .ai-bookmark-result-btn.secondary:hover {
+        background: #4B5563;
+    }
+}

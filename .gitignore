@@ -1,0 +1,48 @@
+# Chrome Extension Development
+*.crx
+*.pem
+*.zip
+web-ext-artifacts/
+
+# Build and Release
+build/
+dist/
+release-build/*.zip
+node_modules/
+
+# Development
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.temp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment and Config
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+config.json
+secrets.json
+
+# API Keys and Sensitive Data
+*.key
+*.secret
+api-keys.txt
+
+# Testing
+coverage/
+.nyc_output/
+test-results/
+
+# Backup files
+*.bak
+*.backup
+*~

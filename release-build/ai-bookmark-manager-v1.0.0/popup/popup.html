@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器</title>
+    <link rel="stylesheet" href="../styles/common.css">
+    <link rel="stylesheet" href="../styles/popup.css">
+    <script src="../utils/search-engine.js"></script>
+</head>
+<body>
+    <div class="popup-container">
+        <!-- 头部导航 -->
+        <header class="popup-header">
+            <div class="logo">
+                <img src="../icons/icon48.svg" alt="AI书签管理器" class="logo-icon">
+                <span class="logo-text">AI书签管理</span>
+            </div>
+            <div class="status-indicator">
+                <span class="ai-status" id="ai-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">就绪</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- 主要内容区 -->
+        <main class="popup-main">
+            <!-- 页面容器 -->
+            <div class="page-container">
+                <!-- 首页 -->
+                <div class="page active" id="home-page">
+                    <!-- 快速操作 -->
+                    <section class="quick-actions">
+                        <button class="action-btn primary" id="analyze-all-btn">
+                            <span class="btn-icon">🧠</span>
+                            <div class="btn-content">
+                                <span class="btn-title">智能分析所有书签</span>
+                                <span class="btn-subtitle">AI自动分类和标签</span>
+                            </div>
+                        </button>
+                        
+                        <div class="action-row">
+                            <button class="action-btn secondary" id="search-btn">
+                                <span class="btn-icon">🔍</span>
+                                <span class="btn-text">搜索书签</span>
+                            </button>
+                            
+                            <button class="action-btn secondary" id="find-duplicates-btn">
+                                <span class="btn-icon">🔄</span>
+                                <span class="btn-text">查找重复</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 统计信息 -->
+                    <section class="stats-section">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-bookmarks">0</div>
+                            <div class="stat-label">总书签数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="analyzed-bookmarks">0</div>
+                            <div class="stat-label">已分析</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="duplicates-found">0</div>
+                            <div class="stat-label">重复项</div>
+                        </div>
+                    </section>
+
+                    <!-- AI分析进度 -->
+                    <section class="analysis-progress hidden" id="analysis-progress">
+                        <div class="progress-header">
+                            <span class="progress-title">AI分析进行中...</span>
+                            <span class="progress-count" id="progress-count">0/0</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-details">
+                            <span class="current-item" id="current-item">准备中...</span>
+                        </div>
+                        <button class="btn-cancel" id="cancel-analysis">取消</button>
+                    </section>
+
+                    <!-- 最近分析结果 -->
+                    <section class="recent-results">
+                        <h3 class="section-title">最近分析结果</h3>
+                        <div class="results-list" id="recent-results-list">
+                            <div class="empty-state">
+                                <div class="empty-icon">📚</div>
+                                <p>暂无分析结果</p>
+                                <p class="empty-subtitle">点击上方按钮开始AI分析</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 搜索页面 -->
+                <div class="page" id="search-page">
+                    <div class="search-header">
+                        <div class="search-box">
+                            <input type="text" id="search-input" placeholder="搜索书签标题、URL、标签..." class="search-input">
+                            <button class="search-btn" id="search-submit-btn">🔍</button>
+                        </div>
+                        
+                        <button class="filter-toggle" id="filter-toggle">
+                            <span>筛选</span>
+                            <span class="arrow">▼</span>
+                        </button>
+                    </div>
+
+                    <!-- 高级筛选 -->
+                    <div class="advanced-filters hidden" id="advanced-filters">
+                        <div class="filter-group">
+                            <label class="filter-label">分类</label>
+                            <div class="filter-chips" id="category-filters">
+                                <button class="chip active" data-category="all">全部</button>
+                                <button class="chip" data-category="work">工作</button>
+                                <button class="chip" data-category="study">学习</button>
+                                <button class="chip" data-category="entertainment">娱乐</button>
+                                <button class="chip" data-category="tools">工具</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">时间</label>
+                            <select class="filter-select" id="time-filter">
+                                <option value="all">全部时间</option>
+                                <option value="today">今天</option>
+                                <option value="week">本周</option>
+                                <option value="month">本月</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 搜索结果 -->
+                    <div class="search-results" id="search-results">
+                        <div class="results-header">
+                            <span class="results-count" id="results-count">找到 0 个结果</span>
+                        </div>
+                        <div class="results-list" id="search-results-list">
+                            <!-- 搜索结果将在这里动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分类页面 -->
+                <div class="page" id="categories-page">
+                    <div class="page-header">
+                        <h2 class="page-title">书签分类</h2>
+                    </div>
+                    
+                    <div class="categories-grid" id="categories-grid">
+                        <!-- 分类卡片将在这里动态生成 -->
+                    </div>
+                </div>
+
+                <!-- 设置页面 -->
+                <div class="page" id="settings-page">
+                    <div class="page-header">
+                        <h2 class="page-title">设置</h2>
+                    </div>
+                    
+                    <div class="settings-list">
+                        <div class="setting-item" id="ai-config-item">
+                            <div class="setting-info">
+                                <div class="setting-title">🤖 AI服务配置</div>
+                                <div class="setting-desc">配置AI服务商和API密钥</div>
+                            </div>
+                            <button class="setting-action">配置</button>
+                        </div>
+                        
+                        <div class="setting-item" id="analysis-settings-item">
+                            <div class="setting-info">
+                                <div class="setting-title">⚙️ 分析设置</div>
+                                <div class="setting-desc">自动分析、批量大小等</div>
+                            </div>
+                            <button class="setting-action">设置</button>
+                        </div>
+                        
+                        <div class="setting-item" id="cost-control-item">
+                            <div class="setting-info">
+                                <div class="setting-title">💰 成本控制</div>
+                                <div class="setting-desc">设置使用限额和预算</div>
+                            </div>
+                            <button class="setting-action">管理</button>
+                        </div>
+                        
+                        <div class="setting-item" id="data-management-item">
+                            <div class="setting-info">
+                                <div class="setting-title">📊 数据管理</div>
+                                <div class="setting-desc">导入导出、清理数据</div>
+                            </div>
+                            <button class="setting-action">管理</button>
+                        </div>
+                        
+                        <div class="setting-item" id="help-item">
+                            <div class="setting-info">
+                                <div class="setting-title">❓ 帮助支持</div>
+                                <div class="setting-desc">使用指南、问题反馈</div>
+                            </div>
+                            <button class="setting-action">查看</button>
+                        </div>
+
+                        <div class="setting-item" id="test-extension-item">
+                            <div class="setting-info">
+                                <div class="setting-title">🧪 功能测试</div>
+                                <div class="setting-desc">测试扩展的各项功能</div>
+                            </div>
+                            <button class="setting-action" id="test-extension-btn">测试</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <footer class="popup-footer">
+            <nav class="bottom-nav">
+                <button class="nav-btn active" data-page="home">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">首页</span>
+                </button>
+                <button class="nav-btn" data-page="search">
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-label">搜索</span>
+                </button>
+                <button class="nav-btn" data-page="categories">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-label">分类</span>
+                </button>
+                <button class="nav-btn" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">设置</span>
+                </button>
+            </nav>
+        </footer>
+    </div>
+
+    <!-- 加载指示器 -->
+    <div class="loading-overlay hidden" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">加载中...</div>
+    </div>
+
+    <!-- 通知提示 -->
+    <div class="notification hidden" id="notification">
+        <div class="notification-content">
+            <span class="notification-icon"></span>
+            <span class="notification-message"></span>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

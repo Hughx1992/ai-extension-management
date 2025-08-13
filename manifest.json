@@ -1,0 +1,102 @@
+{
+    "manifest_version": 3,
+    "name": "AI书签管理器",
+    "version": "1.0.0",
+    "description": "智能书签管理工具，支持AI自动分类、智能搜索、重复检测。集成火山引擎豆包、阿里通义千问等多种AI服务，让书签管理更智能、更高效。",
+    "short_name": "AI书签",
+    "author": "AI书签管理器开发团队",
+    "homepage_url": "https://github.com/your-username/ai-bookmark-manager",
+    
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+
+    "action": {
+        "default_popup": "popup/popup-test.html",
+        "default_title": "AI书签管理器 - 测试版",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    
+    "background": {
+        "service_worker": "background/service-worker-minimal.js"
+    },
+    
+    "content_scripts": [
+        {
+            "matches": ["<all_urls>"],
+            "js": ["content/content-script-simple.js"],
+            "run_at": "document_idle"
+        }
+    ],
+    
+    "options_page": "options/options.html",
+    
+    "permissions": [
+        "bookmarks",
+        "storage",
+        "activeTab",
+        "tabs",
+        "notifications",
+        "contextMenus",
+        "alarms"
+    ],
+    
+    "host_permissions": [
+        "https://*.volcengine.com/*",
+        "https://*.volces.com/*",
+        "https://*.aliyuncs.com/*",
+        "https://*.dashscope.aliyuncs.com/*",
+        "https://*.baidubce.com/*",
+        "https://*.bigmodel.cn/*",
+        "https://*.moonshot.cn/*",
+        "https://*.openai.com/*",
+        "https://*.anthropic.com/*",
+        "https://*.googleapis.com/*",
+        "https://generativelanguage.googleapis.com/*",
+        "http://localhost/*"
+    ],
+    
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "icons/*",
+                "dashboard/*"
+            ],
+            "matches": ["<all_urls>"]
+        }
+    ],
+    
+    "commands": {
+        "analyze_current_page": {
+            "suggested_key": {
+                "default": "Ctrl+Shift+A",
+                "mac": "Command+Shift+A"
+            },
+            "description": "分析当前页面并添加到书签"
+        },
+        "quick_search": {
+            "suggested_key": {
+                "default": "Ctrl+Shift+F",
+                "mac": "Command+Shift+F"
+            },
+            "description": "快速搜索书签"
+        },
+        "toggle_popup": {
+            "suggested_key": {
+                "default": "Ctrl+Shift+B",
+                "mac": "Command+Shift+B"
+            },
+            "description": "打开/关闭扩展面板"
+        }
+    },
+    
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://*.volcengine.com https://*.volces.com https://*.aliyuncs.com https://*.baidubce.com https://*.bigmodel.cn https://*.moonshot.cn https://*.openai.com https://*.anthropic.com https://*.googleapis.com http://localhost:*;"
+    }
+}

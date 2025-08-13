@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器 - 调试版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 380px;
+            min-height: 500px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .search-section {
+            padding: 20px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #666;
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #4F46E5;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .search-btn:hover {
+            background: #4338CA;
+        }
+
+        .refresh-btn {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn:hover {
+            background: #059669;
+        }
+
+        .refresh-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .ai-analyze-btn {
+            position: absolute;
+            right: 90px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-analyze-btn:hover {
+            background: #7c3aed;
+        }
+
+        .ai-analyze-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .ai-analyze-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .classify-btn {
+            position: absolute;
+            right: 130px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f59e0b;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .classify-btn:hover {
+            background: #d97706;
+        }
+
+        .classify-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .classify-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .duplicate-btn {
+            position: absolute;
+            right: 170px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .duplicate-btn:hover {
+            background: #dc2626;
+        }
+
+        .duplicate-btn:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .duplicate-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .analysis-result-modal,
+        .classification-result-modal,
+        .duplicate-result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 20px 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #1f2937;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .analysis-stats,
+        .classification-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 15px 10px;
+            border-radius: 8px;
+        }
+
+        .stat-item.success {
+            background: #ecfdf5;
+            border: 1px solid #d1fae5;
+        }
+
+        .stat-item.error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .stat-item.total {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-item.success .stat-number {
+            color: #059669;
+        }
+
+        .stat-item.error .stat-number {
+            color: #dc2626;
+        }
+
+        .stat-item.total .stat-number {
+            color: #0284c7;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .analysis-message,
+        .classification-message {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        .modal-footer {
+            padding: 0 20px 20px;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn.primary {
+            background: #4F46E5;
+            color: white;
+        }
+
+        .btn.primary:hover {
+            background: #4338CA;
+        }
+
+        .result-ai-info {
+            margin-top: 8px;
+            padding: 8px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border-left: 3px solid #8b5cf6;
+        }
+
+        .ai-category {
+            display: inline-block;
+            background: #ede9fe;
+            color: #7c3aed;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .ai-tags {
+            margin: 4px 0;
+        }
+
+        .ai-tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            margin-right: 4px;
+            margin-bottom: 2px;
+        }
+
+        .ai-description {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+
+        .ai-indicator {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .result-item {
+            position: relative;
+        }
+
+        .duplicate-modal-large .modal-content {
+            width: 95%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .duplicate-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .duplicate-groups {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .duplicate-group {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .group-header {
+            background: #f9fafb;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .group-header h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .group-count {
+            background: #ef4444;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .group-bookmarks {
+            padding: 10px;
+        }
+
+        .duplicate-bookmark {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .duplicate-bookmark.recommended {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .bookmark-info {
+            flex: 1;
+        }
+
+        .bookmark-title {
+            font-weight: 500;
+            font-size: 13px;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .bookmark-url {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            word-break: break-all;
+        }
+
+        .bookmark-meta {
+            font-size: 10px;
+            color: #9ca3af;
+        }
+
+        .bookmark-actions {
+            margin-left: 15px;
+        }
+
+        .recommended-badge {
+            background: #10b981;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .btn-remove {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background: #dc2626;
+        }
+
+        .no-duplicates-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .no-duplicates-message h4 {
+            color: #10b981;
+            margin-bottom: 10px;
+        }
+
+        .no-duplicates-message p {
+            color: #6b7280;
+        }
+
+        .stats-panel {
+            margin: 15px 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .stats-header {
+            background: #f9fafb;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .stats-header h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #374151;
+        }
+
+        .stats-toggle {
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .stats-content {
+            padding: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+
+        .stat-info {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 2px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .chart-section h4 {
+            margin: 0 0 10px 0;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .category-chart,
+        .domain-chart {
+            min-height: 120px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .chart-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100px;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
+        .chart-label {
+            width: 80px;
+            text-align: right;
+            margin-right: 8px;
+            color: #374151;
+        }
+
+        .chart-bar-fill {
+            height: 16px;
+            background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+            border-radius: 2px;
+            margin-right: 8px;
+            min-width: 2px;
+        }
+
+        .chart-value {
+            color: #6b7280;
+            font-size: 10px;
+        }
+
+        .search-options {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .option-btn:hover,
+        .option-btn.active {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .suggestion-item:hover {
+            background: #f8f9fa;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-icon {
+            margin-right: 8px;
+            opacity: 0.6;
+        }
+
+        .suggestion-text {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .results-section {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .result-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .result-favicon-container {
+            width: 16px;
+            height: 16px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-favicon-placeholder {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .result-favicon {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .result-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .result-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-url {
+            font-size: 12px;
+            opacity: 0.7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            color: #ff6b6b;
+            font-size: 14px;
+        }
+
+        .footer {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .stats {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        button:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <h1>🤖 AI书签管理器</h1>
+            <div class="subtitle">调试版本 v2.0</div>
+        </header>
+
+        <!-- 搜索区域 -->
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="搜索书签...">
+                <button class="search-btn" id="search-btn">搜索</button>
+                <button class="refresh-btn" id="refresh-btn" title="刷新书签">🔄</button>
+                <button class="ai-analyze-btn" id="ai-analyze-btn" title="AI分析所有书签">🤖</button>
+                <button class="classify-btn" id="classify-btn" title="智能分类书签">📂</button>
+                <button class="duplicate-btn" id="duplicate-btn" title="检测重复书签">🔍</button>
+            </div>
+
+            <div class="search-options">
+                <button class="option-btn active" data-type="all">全部</button>
+                <button class="option-btn" data-type="title">标题</button>
+                <button class="option-btn" data-type="url">网址</button>
+                <button class="option-btn" data-type="ai">AI搜索</button>
+            </div>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="stats-panel" id="stats-panel">
+            <div class="stats-header">
+                <h3>📊 书签统计</h3>
+                <button class="stats-toggle" id="stats-toggle">展开</button>
+            </div>
+            <div class="stats-content" id="stats-content" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📚</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="total-bookmarks-stat">0</div>
+                            <div class="stat-label">总书签数</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🤖</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="analyzed-bookmarks-stat">0</div>
+                            <div class="stat-label">已分析</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📂</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="classified-bookmarks-stat">0</div>
+                            <div class="stat-label">已分类</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔍</div>
+                        <div class="stat-info">
+                            <div class="stat-number" id="duplicate-groups-stat">0</div>
+                            <div class="stat-label">重复组</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-section">
+                        <h4>分类分布</h4>
+                        <div class="category-chart" id="category-chart">
+                            <div class="chart-placeholder">暂无数据</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-section">
+                        <h4>域名分布 (Top 10)</h4>
+                        <div class="domain-chart" id="domain-chart">
+                            <div class="chart-placeholder">暂无数据</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果区域 -->
+        <div class="results-section" id="results-section">
+            <div class="loading" id="loading" style="display: none;">
+                🔍 搜索中...
+            </div>
+            <div class="no-results" id="no-results" style="display: none;">
+                📚 暂无结果
+            </div>
+        </div>
+
+        <!-- 底部统计 -->
+        <footer class="footer">
+            <div class="stats" id="stats">
+                总共 <span id="total-bookmarks">0</span> 个书签
+            </div>
+        </footer>
+    </div>
+
+    <script src="../test-permissions.js"></script>
+    <script src="../utils/search-engine.js"></script>
+    <script src="popup-debug.js"></script>
+</body>
+</html>

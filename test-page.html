@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI书签管理器 - 测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .test-steps {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .success {
+            background: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+        
+        .warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+        }
+        
+        .button {
+            display: inline-block;
+            background: #4F46E5;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 5px;
+        }
+        
+        .button:hover {
+            background: #4338CA;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 AI书签管理器测试页面</h1>
+        <p>用于测试右键收藏功能和扩展基本功能</p>
+    </div>
+
+    <div class="test-section">
+        <h2>📋 测试步骤</h2>
+        <div class="test-steps">
+            <h3>1. 测试基本功能</h3>
+            <ol>
+                <li>点击浏览器工具栏中的扩展图标</li>
+                <li>在弹窗中点击"测试SW"按钮，确认Service Worker正常</li>
+                <li>点击"测试书签"按钮，加载书签数据</li>
+                <li>点击"测试AI"和"测试存储"按钮，确认功能正常</li>
+            </ol>
+
+            <h3>2. 测试右键功能</h3>
+            <ol>
+                <li>在此页面任意位置右键点击</li>
+                <li>选择 <code>⭐ 快速收藏</code> 选项</li>
+                <li>应该在页面右上角看到绿色的成功提示</li>
+                <li>选择 <code>🤖 AI分析此页面</code> 选项</li>
+                <li>应该看到AI分析成功的提示</li>
+            </ol>
+
+            <h3>3. 测试搜索功能</h3>
+            <ol>
+                <li>在扩展弹窗的搜索框中输入关键词</li>
+                <li>按回车或点击搜索按钮</li>
+                <li>查看搜索结果是否正确显示</li>
+                <li>点击搜索结果应该能打开对应网页</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔍 测试扩展弹窗</h2>
+        <div class="test-steps">
+            <ol>
+                <li>点击浏览器工具栏中的扩展图标</li>
+                <li>在搜索框中输入测试内容</li>
+                <li>点击不同的搜索选项按钮（全部、标题、网址、AI搜索）</li>
+                <li>确认按钮点击后会重新执行搜索</li>
+                <li>点击 <code>🤖</code> 按钮进行批量AI分析</li>
+                <li>观察分析进度和结果统计</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="test-section success">
+        <h2>✅ 预期结果</h2>
+        <ul>
+            <li><strong>Service Worker：</strong>测试SW按钮显示成功通知</li>
+            <li><strong>书签加载：</strong>能正确显示书签总数和最近书签</li>
+            <li><strong>搜索功能：</strong>能根据关键词搜索书签并显示结果</li>
+            <li><strong>右键收藏：</strong>页面右上角显示绿色成功通知</li>
+            <li><strong>AI分析：</strong>显示模拟的AI分析结果</li>
+            <li><strong>存储测试：</strong>能正常读写Chrome存储</li>
+            <li><strong>无错误：</strong>控制台没有语法错误或运行时错误</li>
+        </ul>
+    </div>
+
+    <div class="test-section warning">
+        <h2>⚠️ 故障排除</h2>
+        <ul>
+            <li><strong>如果右键菜单没有出现：</strong>检查扩展是否已启用</li>
+            <li><strong>如果收藏失败：</strong>检查浏览器控制台的错误信息</li>
+            <li><strong>如果通知没有显示：</strong>检查页面是否允许显示通知</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>🛠️ 开发者工具</h2>
+        <p>按 <code>F12</code> 打开开发者工具，查看控制台输出：</p>
+        <ul>
+            <li><code>🚀 Service Worker 启动</code> - Service Worker已加载</li>
+            <li><code>🌐 Content Script 已加载</code> - Content Script已加载</li>
+            <li><code>🔖 开始创建书签</code> - 开始创建书签</li>
+            <li><code>✅ 书签创建成功</code> - 书签创建成功</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>📝 测试内容</h2>
+        <p>这是一个测试页面，包含以下内容用于测试AI分析功能：</p>
+        <ul>
+            <li><strong>标题：</strong>AI书签管理器 - 测试页面</li>
+            <li><strong>描述：</strong>用于测试Chrome扩展的各项功能</li>
+            <li><strong>关键词：</strong>AI, 书签, 管理器, 测试, Chrome扩展</li>
+            <li><strong>类型：</strong>测试页面</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>🔗 相关链接</h2>
+        <a href="chrome://extensions/" class="button">扩展管理页面</a>
+        <a href="chrome://bookmarks/" class="button">书签管理器</a>
+        <a href="popup/popup-debug.html" class="button">扩展弹窗</a>
+    </div>
+
+    <script>
+        // 添加一些测试用的JavaScript
+        console.log('🧪 测试页面已加载');
+        
+        // 监听右键事件
+        document.addEventListener('contextmenu', (e) => {
+            console.log('🖱️ 右键点击位置:', e.clientX, e.clientY);
+        });
+        
+        // 页面加载完成后的测试
+        window.addEventListener('load', () => {
+            console.log('📄 页面加载完成，准备测试');
+            
+            // 检查扩展是否已加载
+            setTimeout(() => {
+                if (typeof chrome !== 'undefined' && chrome.runtime) {
+                    console.log('✅ Chrome扩展API可用');
+                } else {
+                    console.log('❌ Chrome扩展API不可用');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

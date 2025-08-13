@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表板测试页面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 20px;
+            background: #f5f5f7;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #e5e5e7;
+            border-radius: 8px;
+        }
+        .success { border-color: #34C759; background: #f0fff4; }
+        .error { border-color: #FF3B30; background: #fff5f5; }
+        .warning { border-color: #FF9500; background: #fffbf0; }
+        
+        canvas {
+            max-width: 100%;
+            height: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 AI书签管理器 - 仪表板测试</h1>
+        
+        <div class="test-section" id="chart-test">
+            <h3>Chart.js 加载测试</h3>
+            <p id="chart-status">检测中...</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>简单图表测试</h3>
+            <canvas id="test-chart" width="400" height="200"></canvas>
+        </div>
+        
+        <div class="test-section">
+            <h3>控制台日志</h3>
+            <div id="console-log" style="background: #f8f8f8; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto;"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>操作按钮</h3>
+            <button onclick="testChart()" style="padding: 8px 16px; margin: 5px; border: none; background: #007AFF; color: white; border-radius: 6px; cursor: pointer;">测试图表</button>
+            <button onclick="clearLog()" style="padding: 8px 16px; margin: 5px; border: none; background: #FF3B30; color: white; border-radius: 6px; cursor: pointer;">清空日志</button>
+            <button onclick="location.href='dashboard/analysis-dashboard.html'" style="padding: 8px 16px; margin: 5px; border: none; background: #34C759; color: white; border-radius: 6px; cursor: pointer;">打开仪表板</button>
+        </div>
+    </div>
+
+    <!-- 加载Chart.js -->
+    <script src="dashboard/chart.min.js"></script>
+    
+    <script>
+        // 重写console.log来显示在页面上
+        const originalLog = console.log;
+        const originalError = console.error;
+        const logContainer = document.getElementById('console-log');
+        
+        function addLog(message, type = 'log') {
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.style.color = type === 'error' ? '#FF3B30' : type === 'warn' ? '#FF9500' : '#333';
+            logEntry.textContent = `[${time}] ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addLog(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addLog(args.join(' '), 'error');
+        };
+        
+        // 测试Chart.js加载
+        function checkChartJS() {
+            const statusEl = document.getElementById('chart-status');
+            const testSection = document.getElementById('chart-test');
+            
+            if (typeof Chart !== 'undefined') {
+                statusEl.textContent = '✅ Chart.js 加载成功！版本: ' + Chart.version;
+                testSection.className = 'test-section success';
+                console.log('✅ Chart.js加载成功，版本:', Chart.version);
+                return true;
+            } else {
+                statusEl.textContent = '❌ Chart.js 加载失败';
+                testSection.className = 'test-section error';
+                console.error('❌ Chart.js加载失败');
+                return false;
+            }
+        }
+        
+        // 测试创建图表
+        function testChart() {
+            if (!checkChartJS()) {
+                console.error('无法测试图表：Chart.js未加载');
+                return;
+            }
+            
+            const canvas = document.getElementById('test-chart');
+            const ctx = canvas.getContext('2d');
+            
+            try {
+                // 清除之前的图表
+                if (window.testChartInstance) {
+                    window.testChartInstance.destroy();
+                }
+                
+                // 创建测试图表
+                window.testChartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['测试1', '测试2', '测试3', '测试4'],
+                        datasets: [{
+                            label: '测试数据',
+                            data: [12, 19, 3, 5],
+                            backgroundColor: [
+                                '#007AFF',
+                                '#34C759',
+                                '#FF9500',
+                                '#FF3B30'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: '图表测试成功！'
+                            }
+                        }
+                    }
+                });
+                
+                console.log('✅ 测试图表创建成功');
+            } catch (error) {
+                console.error('❌ 图表创建失败:', error.message);
+            }
+        }
+        
+        function clearLog() {
+            logContainer.innerHTML = '';
+        }
+        
+        // 页面加载完成后检查
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 测试页面加载完成');
+            checkChartJS();
+        });
+    </script>
+</body>
+</html>
